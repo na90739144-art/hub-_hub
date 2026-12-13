@@ -12,6 +12,7 @@ const PORT = process.env.PORT || 3000;
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const FALLBACK_MODEL = "openai/gpt-oss-20b";
+const VISION_MODEL = process.env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b";
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN;
 
@@ -20,7 +21,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(cors({ origin: ALLOWED_ORIGIN || false }));
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "4mb" }));
 
 /* ---- Prompts per section (kept server-side) ---- */
 const FILE_FORMAT_RULE =
@@ -88,7 +89,8 @@ setInterval(() => {
 app.get("/", (req, res) => res.send("Hub Hub API is running"));
 
 app.post("/api/ai", rateLimit, async (req, res) => {
-  const { message, section, history } = req.body || {};
+  const { message, section, history, image } = req.body || {};
+  const hasImage = typeof image === "string" && image.startsWith("data:image/") && image.length < 3_000_000;
 
   if (typeof message !== "string" || !message.trim() || message.length > 20000) {
     return res.status(400).json({ error: "invalid_message" });
@@ -107,13 +109,20 @@ app.post("/api/ai", rateLimit, async (req, res) => {
   let budget = 5000; // مجموع نویسه‌های تاریخچه
   for (const m of (Array.isArray(history) ? history.slice(-6) : []).reverse()) {
     if (!m || typeof m.text !== "string" || budget <= 0) continue;
-    const content = m.text.slice(0, budget);
+    const content = m.text.slice(-budget);
     budget -= content.length;
     past.unshift({ role: m.role === "user" ? "user" : "assistant", content });
   }
   const messages = [{ role: "system", content: system }, ...past, { role: "user", content: message }];
-  const inputTokens = Math.ceil(messages.reduce((n, m) => n + m.content.length, 0) / 2);
-  const maxTokens = Math.max(1500, Math.min(6000, 7600 - inputTokens));
+  let inputTokens = Math.ceil(messages.reduce((n, m) => n + m.content.length, 0) / 2);
+  if (hasImage) {
+    messages[messages.length - 1].content = [
+      { type: "text", text: message },
+      { type: "image_url", image_url: { url: image } },
+    ];
+    inputTokens += 2048;
+  }
+  const maxTokens = Math.max(1500, Math.min(hasImage ? 4000 : 6000, 7600 - inputTokens));
 
   const ask = (model) =>
     fetch(GROQ_ENDPOINT, {
@@ -132,9 +141,9 @@ app.post("/api/ai", rateLimit, async (req, res) => {
     });
 
   try {
-    let r = await ask(GROQ_MODEL);
+    let r = await ask(hasImage ? VISION_MODEL : GROQ_MODEL);
     // اگر سهمیه‌ی مدل اصلی پر شده یا در دسترس نبود، مدل پشتیبان امتحان می‌شود.
-    if ([404, 413, 429].includes(r.status) && GROQ_MODEL !== FALLBACK_MODEL) {
+    if (!hasImage && [404, 413, 429].includes(r.status) && GROQ_MODEL !== FALLBACK_MODEL) {
       console.warn("Primary model failed with", r.status, "- using fallback");
       r = await ask(FALLBACK_MODEL);
     }
@@ -148,7 +157,8 @@ app.post("/api/ai", rateLimit, async (req, res) => {
     const data = await r.json();
     const choice = data?.choices?.[0];
     res.json({
-      reply: choice?.message?.content || "",
+      // فرایند فکر کردن مدل تصویر نمایش داده نمی‌شود.
+      reply: (choice?.message?.content || "").replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim(),
       finishReason: choice?.finish_reason || null,
     });
   } catch (err) {
