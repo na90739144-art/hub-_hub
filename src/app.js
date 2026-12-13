@@ -9,26 +9,29 @@ const SECTIONS = {
     cat: "website",
     catLabel: "🌐 پروژه‌های وب‌سایت",
     intro:
-      "من Hub Hub هستم، دستیار طراحی وب‌سایت. پرامپت کامل پروژه‌ات رو برام بفرست تا از صفر تا صد پیش ببریمش.",
+      "درود! من دستیار طراحی وب‌سایت هاب هاب هستم. خواسته‌ی خود را به‌طور کامل شرح دهید تا گام‌به‌گام آن را بسازیم.",
   },
   android: {
     title: "طراحی اپلیکیشن اندروید",
     cat: "android",
     catLabel: "📱 پروژه‌های اندروید",
     intro:
-      "من Hub Hub هستم، دستیار طراحی اپلیکیشن اندروید. پرامپت کامل اپلیکیشنت رو برام بفرست تا پروژه رو کامل بسازیم.",
+      "درود! من دستیار طراحی اپلیکیشن اندروید هاب هاب هستم. ویژگی‌های اپلیکیشن دلخواهتان را بازگویید تا پروژه را بسازیم.",
   },
   consultant: {
     title: "مشاور پروژه",
     cat: "consultant",
-    catLabel: "👨‍💻 مشاوره‌ها",
+    catLabel: "👨‍💻 رایزنی‌ها",
     intro:
-      "من Hub Hub هستم، مشاور پروژه‌های برنامه‌نویسی‌ات. درباره‌ی ایده، معماری، تکنولوژی یا مشکل پروژه‌ات باهام صحبت کن.",
+      "درود! من مشاور پروژه‌های شما در هاب هاب هستم. از ایده، معماری، فناوری یا دشواری‌های پروژه‌ی خود بگویید.",
   },
 };
 
 let currentSection = null;
 let currentMessages = [];
+let chatId = Date.now();
+const liveChats = new Map();
+const pending = new Set();
 
 /* ---- Extract ===FILE: ...=== blocks and build a downloadable ZIP ---- */
 function extractFiles(text) {
@@ -113,20 +116,20 @@ document.getElementById("registerForm").addEventListener("submit", function (e) 
   const pass2 = $("regPass2").value;
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   if (!name || !email || !pass || !pass2) {
-    $("regErr").textContent = "پر کردن همه‌ی فیلدها الزامی است.";
+    $("regErr").textContent = "لطفاً همه‌ی کادرها را تکمیل کنید.";
     return;
   }
   if (!emailOk) {
-    $("regErr").textContent = "فرمت ایمیل معتبر نیست.";
+    $("regErr").textContent = "نشانی ایمیل معتبر نیست.";
     return;
   }
   if (pass !== pass2) {
-    $("regErr").textContent = "رمز عبور و تکرار آن یکسان نیستند.";
+    $("regErr").textContent = "رمز عبور با تکرار آن همخوانی ندارد.";
     return;
   }
   const users = getUsers();
   if (users[email]) {
-    $("regErr").textContent = "این ایمیل قبلاً ثبت شده است.";
+    $("regErr").textContent = "با این ایمیل پیش‌تر ثبت‌نام شده است.";
     return;
   }
   users[email] = { name, pass };
@@ -141,7 +144,7 @@ document.getElementById("loginForm").addEventListener("submit", function (e) {
   const pass = $("loginPass").value;
   const users = getUsers();
   if (!users[email] || users[email].pass !== pass) {
-    $("loginErr").textContent = "ایمیل یا رمز عبور اشتباه است.";
+    $("loginErr").textContent = "ایمیل یا رمز عبور نادرست است.";
     return;
   }
   sessionStorage.setItem("hubhub_session", JSON.stringify({ email, name: users[email].name }));
@@ -158,7 +161,7 @@ function logout() {
 
 function enterApp() {
   const s = JSON.parse(sessionStorage.getItem("hubhub_session") || "null");
-  $("greetName").textContent = s ? "سلام " + s.name + "، خوش اومدی" : "خوش اومدی";
+  $("greetName").textContent = s ? "درود " + s.name + "، خوش آمدید" : "خوش آمدید";
   if (!localStorage.getItem("hubhub_onboarding_seen")) {
     onbIndex = 0;
     renderOnboarding();
@@ -170,11 +173,11 @@ function enterApp() {
 
 /* ---- ONBOARDING SLIDES ---- */
 const ONB_SLIDES = [
-  { emoji: "💡", title: "مشاور پروژه", body: "ایده‌ای برای یک پروژه دارید؟\nدر بخش «مشاور پروژه» می‌توانید تمام جزئیات ایده، اهداف و امکانات موردنظرتان را با ما در میان بگذارید." },
-  { emoji: "🧠", title: "بررسی و تکمیل ایده", body: "ایده شما بررسی می‌شود و نقاط ضعف، کمبودها و بخش‌هایی که نیاز به بهبود دارند، شناسایی می‌شوند.\nسپس پیشنهادهای لازم برای کامل‌تر و حرفه‌ای‌تر شدن پروژه ارائه خواهد شد." },
-  { emoji: "🚀", title: "آماده‌سازی پروژه", body: "پس از بررسی، ایده شما به یک طرح کامل و منسجم تبدیل می‌شود تا برای مرحله اجرا آماده باشد." },
-  { emoji: "📱💻", title: "طراحی سایت یا اپلیکیشن", body: "در مرحله بعد، می‌توانید پروژه خود را در بخش «طراحی سایت» یا «طراحی اپلیکیشن اندروید» وارد کنید و از پرامپت آماده‌شده برای شروع طراحی و توسعه استفاده کنید." },
-  { emoji: "✨", title: "از ایده تا اجرا", body: "ایده خود را وارد کنید، آن را کامل و حرفه‌ای کنید، پرامپت مناسب دریافت کنید و سپس وارد مرحله طراحی شوید؛\nهمه‌چیز برای تبدیل ایده شما به یک پروژه واقعی آماده است." },
+  { emoji: "💡", title: "مشاور پروژه", body: "ایده‌ای در سر دارید؟\nآن را با جزئیات، هدف‌ها و امکانات دلخواهتان با مشاور در میان بگذارید." },
+  { emoji: "🧠", title: "سنجش و پرورش ایده", body: "کاستی‌ها و نکته‌های نیازمند بهبود شناسایی می‌شوند\nو پیشنهادهایی برای پختگی بیشتر دریافت می‌کنید." },
+  { emoji: "🚀", title: "آماده‌سازی طرح", body: "ایده‌ی شما به طرحی کامل و منسجم بدل می‌شود\nکه آماده‌ی اجراست." },
+  { emoji: "📱💻", title: "ساخت وب‌سایت یا اپلیکیشن", body: "طرح آماده را به بخش طراحی وب‌سایت یا اپلیکیشن اندروید ببرید و ساختن را آغاز کنید." },
+  { emoji: "✨", title: "از اندیشه تا اجرا", body: "همه‌چیز فراهم است تا خیال شما به واقعیت بپیوندد." },
 ];
 let onbIndex = 0;
 function renderOnboarding() {
@@ -183,7 +186,7 @@ function renderOnboarding() {
     `<div class="onb-emoji">${s.emoji}</div><h3>${s.title}</h3><p>${escapeHtml(s.body).replace(/\n/g, "<br>")}</p>`;
   $("onbDots").innerHTML = ONB_SLIDES.map((_, i) => `<span class="${i === onbIndex ? "active" : ""}"></span>`).join("");
   $("onbPrevBtn").style.visibility = onbIndex === 0 ? "hidden" : "visible";
-  $("onbNextBtn").textContent = onbIndex === ONB_SLIDES.length - 1 ? "شروع کنید" : "بعدی";
+  $("onbNextBtn").textContent = onbIndex === ONB_SLIDES.length - 1 ? "آغاز کنیم" : "بعدی";
 }
 function onbNext() {
   if (onbIndex < ONB_SLIDES.length - 1) {
@@ -236,7 +239,7 @@ function renderHistory() {
     const items = h[sec.cat] || [];
     html += `<div class="hist-section"><h3>${sec.catLabel}</h3>`;
     if (items.length === 0) {
-      html += `<div class="empty-note">هنوز گفتگویی ثبت نشده.</div>`;
+      html += `<div class="empty-note">هنوز گفت‌وگویی ثبت نشده است.</div>`;
     } else {
       items
         .slice()
@@ -244,8 +247,8 @@ function renderHistory() {
         .forEach((it, idx) => {
           const realIdx = items.length - 1 - idx;
           html += `<div class="hist-item" onclick="reopenHistory('${sec.cat}',${realIdx})">
-          <div class="hist-top"><span>${it.title}</span><span class="date">${it.date}</span></div>
-          <div class="hist-prev">${it.preview}</div></div>`;
+          <div class="hist-top"><span>${escapeHtml(it.title)}</span><span class="date">${it.date}</span></div>
+          <div class="hist-prev">${escapeHtml(it.preview)}</div></div>`;
         });
     }
     html += `</div>`;
@@ -257,7 +260,12 @@ function reopenHistory(cat, idx) {
   const item = h[cat][idx];
   const key = Object.keys(SECTIONS).find((k) => SECTIONS[k].cat === cat);
   currentSection = key;
-  currentMessages = item.messages.slice();
+  if (!item.id) {
+    item.id = Date.now();
+    saveHistory(h);
+  }
+  chatId = item.id;
+  currentMessages = liveChats.get(chatId) || item.messages.slice();
   $("chatTitle").textContent = SECTIONS[key].title;
   renderMessages();
   showView("chat");
@@ -266,12 +274,14 @@ function reopenHistory(cat, idx) {
 /* ---- CHAT ---- */
 function openChat(key) {
   currentSection = key;
+  chatId = Date.now();
   currentMessages = [{ role: "ai", text: SECTIONS[key].intro }];
   $("chatTitle").textContent = SECTIONS[key].title;
   renderMessages();
   showView("chat");
 }
 function clearChat() {
+  chatId = Date.now();
   currentMessages = [{ role: "ai", text: SECTIONS[currentSection].intro }];
   renderMessages();
 }
@@ -295,6 +305,9 @@ function renderMessages() {
     </div>`;
     })
     .join("");
+  if (pending.has(currentMessages)) {
+    box.insertAdjacentHTML("beforeend", '<div class="loading-dots">در حال اندیشیدن…</div>');
+  }
   box.scrollTop = box.scrollHeight;
 }
 function escapeHtml(s) {
@@ -309,41 +322,70 @@ function copyMsg(i) {
 function sendMessage() {
   const input = $("chatInput");
   const text = input.value.trim();
-  if (!text) return;
-  currentMessages.push({ role: "user", text });
+  if (!text || pending.has(currentMessages)) return;
+  const chat = { messages: currentMessages, section: currentSection, id: chatId };
+  const past = chat.messages.slice(1);
+  chat.messages.push({ role: "user", text });
+  liveChats.set(chat.id, chat.messages);
+  pending.add(chat.messages);
   input.value = "";
   renderMessages();
-  const box = $("messages");
-  const loadingEl = document.createElement("div");
-  loadingEl.className = "loading-dots";
-  loadingEl.textContent = "در حال فکر کردن...";
-  box.appendChild(loadingEl);
-  box.scrollTop = box.scrollHeight;
 
-  getAIResponse(text, currentSection).then((reply) => {
-    loadingEl.remove();
-    currentMessages.push({ role: "ai", text: reply });
-    renderMessages();
-    persistToHistory();
+  getAIResponse(text, chat.section, past).then((reply) => {
+    pending.delete(chat.messages);
+    chat.messages.push({ role: "ai", text: reply });
+    if (currentMessages === chat.messages) renderMessages();
+    persistToHistory(chat);
   });
 }
 
-function persistToHistory() {
+function persistToHistory(chat) {
   const h = getHistory();
-  const cat = SECTIONS[currentSection].cat;
+  const cat = SECTIONS[chat.section].cat;
   h[cat] = h[cat] || [];
-  const firstUser = currentMessages.find((m) => m.role === "user");
-  const title = firstUser ? firstUser.text.slice(0, 28) : SECTIONS[currentSection].title;
-  const preview = currentMessages[currentMessages.length - 1].text.slice(0, 60);
-  const date = new Date().toLocaleDateString("fa-IR");
-  const entry = { title, date, preview, messages: currentMessages };
-  if (h[cat].length && h[cat][h[cat].length - 1]._live) {
-    h[cat][h[cat].length - 1] = { ...entry, _live: true };
-  } else {
-    entry._live = true;
-    h[cat].push(entry);
-  }
+  const firstUser = chat.messages.find((m) => m.role === "user");
+  const entry = {
+    id: chat.id,
+    title: firstUser.text.slice(0, 28),
+    preview: chat.messages[chat.messages.length - 1].text.slice(0, 60),
+    date: new Date().toLocaleDateString("fa-IR"),
+    messages: chat.messages,
+  };
+  const i = h[cat].findIndex((x) => x.id === chat.id);
+  if (i >= 0) h[cat][i] = entry;
+  else h[cat].push(entry);
   saveHistory(h);
+}
+
+/* ---- SETTINGS ---- */
+function setPref(name, value) {
+  document.documentElement.dataset[name] = value;
+  localStorage.setItem("hubhub_" + name, value);
+  markPrefs();
+}
+function markPrefs() {
+  document.querySelectorAll(".opt[data-theme], .opt[data-size]").forEach((b) => {
+    const name = b.dataset.theme ? "theme" : "size";
+    b.classList.toggle("on", b.dataset[name] === document.documentElement.dataset[name]);
+  });
+}
+markPrefs();
+function replayIntro() {
+  onbIndex = 0;
+  renderOnboarding();
+  showView("onboarding");
+}
+let wipeArmed = false;
+function wipeHistory() {
+  const btn = $("wipeBtn");
+  if (!wipeArmed) {
+    wipeArmed = true;
+    btn.textContent = "برای تأیید دوباره بزنید";
+  } else {
+    wipeArmed = false;
+    localStorage.removeItem("hubhub_history");
+    btn.textContent = "✅ تاریخچه پاک شد";
+  }
 }
 
 /* ---- MIC (Web Speech API) ---- */
@@ -352,7 +394,7 @@ let recognition = null,
 function toggleMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
-    alert("میکروفون در این مرورگر پشتیبانی نمی‌شود.");
+    alert("مرورگر شما از میکروفون پشتیبانی نمی‌کند.");
     return;
   }
   if (listening) {
