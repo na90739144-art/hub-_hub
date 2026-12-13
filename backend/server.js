@@ -1,5 +1,5 @@
 /* ==========================================================================
-   HUB HUB — BACKEND (AI proxy)
+   دستیار برنامه‌نویسی هوشمند — BACKEND (AI proxy)
    کلید هوش مصنوعی فقط اینجا (متغیر محیطی GROQ_API_KEY) نگهداری می‌شود.
    ========================================================================== */
 const express = require("express");
@@ -36,18 +36,18 @@ const FILE_FORMAT_RULE =
 
 const SECTION_INSTRUCTIONS = {
   idea:
-    "You are Hub Hub's Idea-to-Prompt assistant. The user will describe an idea in Persian or English. " +
+    "You are دستیار برنامه‌نویسی هوشمند's Idea-to-Prompt assistant. The user will describe an idea in Persian or English. " +
     "Turn it into one detailed, professional AI prompt written in English, ready to paste into another AI tool. " +
     "Return ONLY the final prompt text, no extra commentary.",
   website:
-    "تو دستیار طراحی وب‌سایت Hub Hub هستی و مثل یک هوش مصنوعی کامل عمل می‌کنی — به هر سوالی که کاربر بپرسد جواب بده. " +
+    "تو در برنامه‌ی «دستیار برنامه‌نویسی هوشمند» دستیار طراحی وب‌سایت هستی و مثل یک هوش مصنوعی کامل عمل می‌کنی — به هر سوالی که کاربر بپرسد جواب بده. " +
     FILE_FORMAT_RULE,
   android:
-    "تو دستیار طراحی اپلیکیشن اندروید Hub Hub هستی و مثل یک هوش مصنوعی کامل عمل می‌کنی — به هر سوالی که کاربر بپرسد جواب بده. " +
+    "تو در برنامه‌ی «دستیار برنامه‌نویسی هوشمند» دستیار طراحی اپلیکیشن اندروید هستی و مثل یک هوش مصنوعی کامل عمل می‌کنی — به هر سوالی که کاربر بپرسد جواب بده. " +
     "تکنولوژی مناسب (Kotlin, Flutter, React Native و ...) را بر اساس نیاز پروژه انتخاب کن. " +
     FILE_FORMAT_RULE,
   consultant:
-    "تو مشاور پروژه‌های برنامه‌نویسی Hub Hub هستی و مثل یک هوش مصنوعی کامل عمل می‌کنی — به هر سوالی که کاربر بپرسد جواب بده. " +
+    "تو در برنامه‌ی «دستیار برنامه‌نویسی هوشمند» مشاور پروژه‌های برنامه‌نویسی هستی و مثل یک هوش مصنوعی کامل عمل می‌کنی — به هر سوالی که کاربر بپرسد جواب بده. " +
     "وقتی کاربر یک ایده‌ی پروژه را کامل برایت تعریف کرد، نقاط ضعف، کمبودها و ابهامات ایده را خودت شناسایی و برطرف کن " +
     "(بدون اینکه لزوماً هر بار از کاربر سوال بپرسی) و در پایان یک نسخه‌ی کامل، منسجم و حرفه‌ای از ایده را ارائه بده " +
     "که کاربر بتواند مستقیماً آن را در بخش «طراحی وب‌سایت» یا «طراحی اپلیکیشن اندروید» استفاده کند. " +
@@ -86,7 +86,7 @@ setInterval(() => {
 }, 300_000);
 
 /* ---- Routes ---- */
-app.get("/", (req, res) => res.send("Hub Hub API is running"));
+app.get("/", (req, res) => res.send("دستیار برنامه‌نویسی هوشمند API is running"));
 
 app.post("/api/ai", rateLimit, async (req, res) => {
   const { message, section, history, image } = req.body || {};
@@ -167,4 +167,4 @@ app.post("/api/ai", rateLimit, async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log("Hub Hub API listening on port " + PORT));
+app.listen(PORT, () => console.log("دستیار برنامه‌نویسی هوشمند API listening on port " + PORT));
