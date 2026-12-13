@@ -160,3 +160,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold-dark); out
 .slide p{font-size:12.5px; line-height:1.8}
 .slider .onb-dots{margin-top:6px}
 .vpn-note{font-size:12px; line-height:1.8; color:var(--gold-light); margin-top:8px}
+
+/* ---- CODE, ATTACHMENTS ---- */
+.msg-actions{flex-wrap:wrap}
+.code{margin:8px 0; border:1px solid var(--gold); border-radius:12px; overflow:hidden; background:#14120F; color:#F1EADB; white-space:normal}
+.code-head{display:flex; justify-content:space-between; gap:8px; padding:6px 10px; font-size:12px; background:#2A251D}
+.code-head button{background:transparent; color:#F5D88A; font-size:12px}
+.code-head span{direction:ltr; overflow-wrap:anywhere}
+.code pre{margin:0; padding:10px; max-height:320px; overflow:auto; font:12px/1.6 monospace; white-space:pre; text-align:left}
+.msg.ai:has(.code){max-width:100%; width:100%}
+.file-tag{font-size:12px; margin-top:4px; color:var(--gold-light)}
+.attach-chip{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:var(--card); border:1.5px solid var(--line); border-radius:12px; font-size:12px}
+.attach-chip[hidden]{display:none}
+.attach-chip button{background:transparent; font-size:14px}
