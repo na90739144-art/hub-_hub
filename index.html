@@ -12,6 +12,10 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://na90739144-art.github.io/hub-_hub/">
 <meta name="robots" content="index, follow">
+<script>
+try{document.documentElement.dataset.theme=localStorage.getItem("hubhub_theme")||"gold";
+document.documentElement.dataset.size=localStorage.getItem("hubhub_size")||"md";}catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +30,7 @@
     <div class="brand">
       <div class="crown">👑</div>
       <div class="logo">Hub Hub</div>
-      <div class="sub">صفر تا صد برنامه‌نویسی با هوش مصنوعی</div>
+      <div class="sub">از اندیشه تا اجرا، همراه با هوش مصنوعی</div>
     </div>
 
     <form id="loginForm">
@@ -34,7 +38,7 @@
       <div class="field"><label>رمز عبور</label><input type="password" id="loginPass" required></div>
       <div class="err" id="loginErr"></div>
       <button type="submit" class="btn-primary">ورود</button>
-      <div class="switch-link">حساب نداری؟ <a onclick="showForm('register')">ثبت‌نام کن</a></div>
+      <div class="switch-link">هنوز حسابی ندارید؟ <a onclick="showForm('register')">ثبت‌نام کنید</a></div>
     </form>
 
     <form id="registerForm" style="display:none">
@@ -44,7 +48,7 @@
       <div class="field"><label>تکرار رمز عبور</label><input type="password" id="regPass2" required></div>
       <div class="err" id="regErr"></div>
       <button type="submit" class="btn-primary">ثبت‌نام</button>
-      <div class="switch-link">حساب داری؟ <a onclick="showForm('login')">وارد شو</a></div>
+      <div class="switch-link">پیش‌تر ثبت‌نام کرده‌اید؟ <a onclick="showForm('login')">وارد شوید</a></div>
     </form>
   </div>
   <div class="app-footer">سازنده: نیما حجتی</div>
@@ -54,28 +58,28 @@
 <div id="dashboardView" class="view">
   <div class="topbar">
     <div class="spacer"></div>
-    <div class="title-brand">👑 Hub Hub<small>صفر تا صد برنامه‌نویسی</small></div>
+    <div class="title-brand">👑 Hub Hub<small>از اندیشه تا اجرا</small></div>
     <button class="icon-btn" onclick="openDrawer()" aria-label="منو">☰</button>
   </div>
   <div class="hero">
     <div class="hero-text">
-      <h2 id="greetName">خوش اومدی</h2>
-      <p class="greet">یکی از بخش‌ها رو انتخاب کن تا شروع کنیم</p>
+      <h2 id="greetName">خوش آمدید</h2>
+      <p class="greet">برای آغاز، یکی از بخش‌های زیر را برگزینید</p>
     </div>
     <img src="assets/img/laptop.png" alt="">
   </div>
   <div class="card-grid">
     <button class="card" onclick="openChat('consultant')">
       <div class="emoji">👨‍💻</div><h3>مشاور پروژه</h3>
-      <p>درباره‌ی معماری، تکنولوژی‌ها و مسیر توسعه‌ی پروژه‌ات مشورت بگیر.</p>
+      <p>درباره‌ی معماری، فناوری‌ها و مسیر توسعه‌ی پروژه‌ی خود رایزنی کنید.</p>
     </button>
     <button class="card" onclick="openChat('website')">
-      <div class="emoji">🌐</div><h3>طراحی وب‌سایتت</h3>
-      <p>ایده‌ی سایتت را توضیح بده تا پروژه از صفر تا صد ساخته شود.</p>
+      <div class="emoji">🌐</div><h3>طراحی وب‌سایت</h3>
+      <p>اندیشه‌ی خود را شرح دهید تا وب‌سایتتان از آغاز تا انجام ساخته شود.</p>
     </button>
     <button class="card" onclick="openChat('android')">
       <div class="emoji">📱</div><h3>طراحی اپلیکیشن اندروید</h3>
-      <p>ایده‌ی اپلیکیشنت را بگو تا پروژه‌ی کامل آن ساخته شود.</p>
+      <p>ایده‌ی اپلیکیشن خود را بازگویید تا پروژه‌ی کامل آن پدید آید.</p>
     </button>
   </div>
   <div class="app-footer">سازنده: نیما حجتی</div>
@@ -97,40 +101,73 @@
 <!-- ABOUT -->
 <div id="aboutView" class="view">
   <div class="topbar">
-    <button class="exit-btn" onclick="goDashboard()">🚪 خروج</button>
+    <button class="exit-btn" onclick="goDashboard()">🚪 بازگشت</button>
     <div class="view-title">درباره‌ی هاب هاب</div>
   </div>
   <div class="about-box">
     <img src="assets/img/robot.png" alt="ربات Hub Hub">
-    <p>
-    Hub Hub یک پلتفرم هوش مصنوعی برای برنامه‌نویسی است که ایده‌های تو را به پرامپت حرفه‌ای، پروژه‌ی وب‌سایت، پروژه‌ی اندروید و مشاوره‌ی فنی تبدیل می‌کند.
-    این نسخه یک پروتوتایپ کاملاً سمت کاربر است؛ برای اتصال هوش مصنوعی واقعی، کلید API لازم است.
-    </p>
+    <p>هاب هاب (Hub Hub) دستیاری هوشمند است برای آنان که اندیشه‌ای در سر دارند و می‌خواهند به آن جان ببخشند.</p>
+    <p>بسیاری از ایده‌های ارزشمند، تنها از آن رو ناتمام می‌مانند که صاحبانشان نمی‌دانند از کجا آغاز کنند.</p>
+    <p>هاب هاب آمده است تا این فاصله‌ی میان خیال و واقعیت را کوتاه سازد.</p>
+    <p><b>مشاور پروژه</b><br>ایده‌ی خود را با هر زبانی که می‌پسندید، ساده و بی‌تکلف بازگویید. مشاور آن را می‌سنجد، کاستی‌ها و ابهام‌هایش را آشکار می‌کند و پیشنهادهایی برای پختگی بیشتر در اختیارتان می‌گذارد.</p>
+    <p><b>طراحی وب‌سایت</b><br>از یک صفحه‌ی ساده‌ی معرفی تا فروشگاهی اینترنتی، خواسته‌ی خود را شرح دهید تا ساختار پروژه و کدهای آن فراهم شود و بتوانید همه را در قالب یک فایل فشرده دریافت کنید.</p>
+    <p><b>طراحی اپلیکیشن اندروید</b><br>فناوری مناسب متناسب با نیاز شما برگزیده می‌شود و پرونده‌های پروژه، گام‌به‌گام در اختیارتان قرار می‌گیرد.</p>
+    <p><b>تاریخچه</b><br>گفت‌وگوهای شما در همین دستگاه نگهداری می‌شود تا هر زمان که خواستید، رشته‌ی کار را از همان‌جا که رها کرده‌اید پی بگیرید.</p>
+    <p><b>تنظیمات</b><br>رنگ‌وبوی برنامه و اندازه‌ی نوشته‌ها را به سلیقه‌ی خود بیارایید.</p>
+    <p>یادآوری: هوش مصنوعی نیز از خطا مصون نیست؛ پس پیش از به‌کارگیری نتایج، آن‌ها را بیازمایید و بازبینی کنید.</p>
+    <p>باور ما این است که برنامه‌نویسی نباید تنها در انحصار متخصصان باشد. هر کس که پرسشی دارد و شوق آموختن، سزاوار آن است که ساختن را تجربه کند.</p>
+    <p>هاب هاب به دست <b>نیما حجتی</b> ساخته شده است؛ با این امید که همراهی سودمند در مسیر آفرینش شما باشد.</p>
   </div>
 </div>
 
 <!-- HISTORY -->
 <div id="historyView" class="view">
   <div class="topbar">
-    <button class="exit-btn" onclick="goDashboard()">🚪 خروج</button>
+    <button class="exit-btn" onclick="goDashboard()">🚪 بازگشت</button>
     <div class="view-title">تاریخچه</div>
   </div>
   <div id="historyBody"></div>
 </div>
 
+<!-- SETTINGS -->
+<div id="settingsView" class="view">
+  <div class="topbar">
+    <button class="exit-btn" onclick="goDashboard()">🚪 بازگشت</button>
+    <div class="view-title">تنظیمات</div>
+  </div>
+  <h3 class="set-title">پوسته‌ی برنامه</h3>
+  <div class="opts">
+    <button class="opt" data-theme="gold" onclick="setPref('theme','gold')">👑 طلایی</button>
+    <button class="opt" data-theme="night" onclick="setPref('theme','night')">🌙 شبانه</button>
+    <button class="opt" data-theme="emerald" onclick="setPref('theme','emerald')">🌿 زمردی</button>
+    <button class="opt" data-theme="blue" onclick="setPref('theme','blue')">💎 لاجوردی</button>
+  </div>
+  <h3 class="set-title">اندازه‌ی نوشته‌ها</h3>
+  <div class="opts">
+    <button class="opt" data-size="sm" onclick="setPref('size','sm')">کوچک</button>
+    <button class="opt" data-size="md" onclick="setPref('size','md')">متوسط</button>
+    <button class="opt" data-size="lg" onclick="setPref('size','lg')">بزرگ</button>
+  </div>
+  <h3 class="set-title">داده‌ها</h3>
+  <div class="opts">
+    <button class="opt" onclick="replayIntro()">📖 دیدن دوباره‌ی راهنما</button>
+    <button class="opt" id="wipeBtn" onclick="wipeHistory()">🗑️ پاک کردن تاریخچه</button>
+  </div>
+</div>
+
 <!-- CHAT -->
 <div id="chatView" class="view">
   <div class="chat-header">
-    <button class="exit-btn" onclick="goDashboard()">🚪 خروج</button>
+    <button class="exit-btn" onclick="goDashboard()">🚪 بازگشت</button>
     <div class="chat-title" id="chatTitle"></div>
   </div>
   <div class="toolbar-row">
-    <button onclick="clearChat()">🗑️ پاک کردن گفتگو</button>
+    <button onclick="clearChat()">🗑️ پاک کردن گفت‌وگو</button>
   </div>
   <div class="messages" id="messages"></div>
   <div class="chat-input-bar">
     <button class="round-btn" id="micBtn" onclick="toggleMic()">🎙️</button>
-    <input type="text" id="chatInput" placeholder="پیامت را بنویس..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <input type="text" id="chatInput" placeholder="پیام خود را بنویسید…" onkeydown="if(event.key==='Enter')sendMessage()">
     <button class="round-btn send" onclick="sendMessage()">➤</button>
   </div>
   <div class="app-footer">سازنده: نیما حجتی</div>
@@ -140,8 +177,9 @@
 <div class="drawer" id="drawer">
   <div class="avatar">👑</div>
   <h3>نیما حجتی</h3>
-  <button class="drawer-item" onclick="closeDrawer(); showView('about')">ℹ️ درباره‌ی هوش مصنوعی</button>
+  <button class="drawer-item" onclick="closeDrawer(); showView('about')">ℹ️ درباره‌ی هاب هاب</button>
   <button class="drawer-item" onclick="closeDrawer(); openHistory()">🕘 تاریخچه</button>
+  <button class="drawer-item" onclick="closeDrawer(); showView('settings')">⚙️ تنظیمات</button>
   <div class="creator">👑 Hub Hub — ساخته‌ی نیما حجتی</div>
   <button class="drawer-item logout" onclick="logout()">خروج از حساب</button>
 </div>
