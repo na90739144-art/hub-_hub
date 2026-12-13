@@ -7,7 +7,7 @@
 /** آدرس سرور Render بعد از دیپلوی، مثلاً: https://hub-hub-api.onrender.com/api/ai */
 const AI_BACKEND_URL = "https://hub-hub.onrender.com/api/ai";
 
-async function getAIResponse(userText, section, past = []) {
+async function getAIResponse(userText, section, past = [], image) {
   if (!AI_BACKEND_URL || AI_BACKEND_URL.includes("YOUR-SERVICE-NAME")) {
     await new Promise((r) => setTimeout(r, 600));
     return (
@@ -23,7 +23,8 @@ async function getAIResponse(userText, section, past = []) {
       body: JSON.stringify({
         message: userText,
         section,
-        history: past.slice(-6).map((m) => ({ role: m.role, text: m.text.slice(0, 4000) })),
+        image,
+        history: past.slice(-6).map((m) => ({ role: m.role, text: m.text.slice(-4000) })),
       }),
     });
 
