@@ -150,3 +150,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold-dark); out
 .opts{display:flex; flex-wrap:wrap; gap:10px}
 .opt{flex:1 1 40%; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:14px; font-size:14px}
 .opt.on{border-color:var(--gold-dark); background:var(--dark); color:var(--gold-light); font-weight:800}
+
+/* ---- DASHBOARD SLIDER ---- */
+.slider{background:var(--card); border:1.5px solid var(--gold-light); border-radius:18px; padding:12px 14px; margin-bottom:12px;
+  display:flex; flex-direction:column; align-items:center; box-shadow:0 6px 16px rgba(138,99,24,.16)}
+.slide{display:flex; align-items:center; gap:12px; width:100%; min-height:84px}
+.slide-emoji{font-size:30px}
+.slide h3{font-size:14px; color:var(--gold-dark)}
+.slide p{font-size:12.5px; line-height:1.8}
+.slider .onb-dots{margin-top:6px}
+.vpn-note{font-size:12px; line-height:1.8; color:var(--gold-light); margin-top:8px}
