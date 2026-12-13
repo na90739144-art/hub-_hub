@@ -75,7 +75,7 @@ setInterval(() => {
 app.get("/", (req, res) => res.send("Hub Hub API is running"));
 
 app.post("/api/ai", rateLimit, async (req, res) => {
-  const { message, section } = req.body || {};
+  const { message, section, history } = req.body || {};
 
   if (typeof message !== "string" || !message.trim() || message.length > 20000) {
     return res.status(400).json({ error: "invalid_message" });
@@ -87,6 +87,10 @@ app.post("/api/ai", rateLimit, async (req, res) => {
     console.error("GROQ_API_KEY is not set");
     return res.status(500).json({ error: "server_not_configured" });
   }
+
+  const past = (Array.isArray(history) ? history.slice(-6) : [])
+    .filter((m) => m && typeof m.text === "string")
+    .map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text.slice(0, 4000) }));
 
   try {
     const r = await fetch(GROQ_ENDPOINT, {
@@ -100,6 +104,7 @@ app.post("/api/ai", rateLimit, async (req, res) => {
         max_tokens: 8000,
         messages: [
           { role: "system", content: SECTION_INSTRUCTIONS[section] },
+          ...past,
           { role: "user", content: message },
         ],
       }),
