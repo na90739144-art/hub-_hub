@@ -61,10 +61,19 @@ document.documentElement.dataset.size=localStorage.getItem("hubhub_size")||"md";
     <div class="title-brand">👑 Hub Hub<small>از اندیشه تا اجرا</small></div>
     <button class="icon-btn" onclick="openDrawer()" aria-label="منو">☰</button>
   </div>
+  <div class="slider">
+    <div class="slide" id="slide">
+      <span class="slide-emoji" id="slideEmoji"></span>
+      <div><h3 id="slideTitle"></h3><p id="slideBody"></p></div>
+    </div>
+    <div class="onb-dots" id="slideDots"></div>
+  </div>
+
   <div class="hero">
     <div class="hero-text">
       <h2 id="greetName">خوش آمدید</h2>
       <p class="greet">برای آغاز، یکی از بخش‌های زیر را برگزینید</p>
+      <p class="vpn-note">⚠️ به‌خاطر تحریم‌ها، برای پرسیدن سؤال از هوش مصنوعی باید فیلترشکن خودتان روشن باشد.</p>
     </div>
     <img src="assets/img/laptop.png" alt="">
   </div>
