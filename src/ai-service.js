@@ -7,7 +7,7 @@
 /** آدرس سرور Render بعد از دیپلوی، مثلاً: https://hub-hub-api.onrender.com/api/ai */
 const AI_BACKEND_URL = "https://hub-hub.onrender.com/api/ai";
 
-async function getAIResponse(userText, section) {
+async function getAIResponse(userText, section, past = []) {
   if (!AI_BACKEND_URL || AI_BACKEND_URL.includes("YOUR-SERVICE-NAME")) {
     await new Promise((r) => setTimeout(r, 600));
     return (
@@ -20,23 +20,27 @@ async function getAIResponse(userText, section) {
     const res = await fetch(AI_BACKEND_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: userText, section }),
+      body: JSON.stringify({
+        message: userText,
+        section,
+        history: past.slice(-6).map((m) => ({ role: m.role, text: m.text.slice(0, 4000) })),
+      }),
     });
 
     if (res.status === 429) {
-      return "تعداد درخواست‌ها زیاد بود. یک دقیقه صبر کن و دوباره تلاش کن.";
+      return "شمار درخواست‌ها زیاد بود. لطفاً یک دقیقه‌ی دیگر دوباره بکوشید.";
     }
     if (!res.ok) {
-      return "در حال حاضر امکان اتصال به هوش مصنوعی نیست (کد " + res.status + "). لطفاً دوباره تلاش کن.";
+      return "در حال حاضر امکان اتصال به هوش مصنوعی نیست (کد " + res.status + "). لطفاً دوباره تلاش کنید.";
     }
 
     const data = await res.json();
-    let out = (data.reply || "").trim() || "پاسخی دریافت نشد. لطفاً دوباره امتحان کن.";
+    let out = (data.reply || "").trim() || "پاسخی دریافت نشد. لطفاً دوباره تلاش کنید.";
     if (data.finishReason === "length") {
-      out += "\n\n⚠️ پاسخ به‌خاطر طولانی بودن ناتمام مونده. برای پروژه‌های بزرگ، ایده رو در چند پیام کوچک‌تر بفرست.";
+      out += "\n\n⚠️ پاسخ به‌خاطر طولانی بودن ناتمام مانده است. برای پروژه‌های بزرگ، ایده را در چند پیام کوتاه‌تر بفرستید.";
     }
     return out;
   } catch (err) {
-    return "اتصال به سرور برقرار نشد. اگر سرور چند دقیقه بیکار بوده، بار اول ممکن است تا یک دقیقه طول بکشد؛ دوباره تلاش کن.";
+    return "اتصال به سرور برقرار نشد. اگر سرور چند دقیقه بیکار بوده، نخستین پاسخ ممکن است تا یک دقیقه زمان ببرد؛ دوباره تلاش کنید.";
   }
 }
