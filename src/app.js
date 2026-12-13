@@ -416,3 +416,21 @@ function toggleMic() {
   };
   recognition.start();
 }
+
+/* ---- DASHBOARD SLIDER ---- */
+let slideIndex = 0;
+function renderSlide() {
+  const s = ONB_SLIDES[slideIndex];
+  $("slideEmoji").textContent = s.emoji;
+  $("slideTitle").textContent = s.title;
+  $("slideBody").textContent = s.body.replace(/\n/g, " ");
+  $("slideDots").innerHTML = ONB_SLIDES.map(
+    (_, i) => `<span class="${i === slideIndex ? "active" : ""}"></span>`
+  ).join("");
+  $("slide").animate([{ opacity: 0, transform: "translateX(-16px)" }, { opacity: 1, transform: "none" }], 350);
+}
+renderSlide();
+setInterval(() => {
+  slideIndex = (slideIndex + 1) % ONB_SLIDES.length;
+  renderSlide();
+}, 3000);
