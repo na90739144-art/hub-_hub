@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' version '8.5.2' }
+
+android {
+    namespace 'ir.nimahojjati.codeassistant'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ir.nimahojjati.codeassistant'
+        minSdk 24
+        targetSdk 34
+        versionCode 1          // برای هر به‌روزرسانی یکی زیاد کن
+        versionName '1.0'
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['.']
+            java.include '*.java'
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+    }
+    signingConfigs {
+        release {
+            storeFile file('release.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'app'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+}
