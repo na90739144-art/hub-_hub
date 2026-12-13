@@ -21,6 +21,9 @@ document.documentElement.dataset.size=localStorage.getItem("hubhub_size")||"md";
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<meta name="theme-color" content="#1B1815">
 </head>
 <body>
 
@@ -161,6 +164,8 @@ document.documentElement.dataset.size=localStorage.getItem("hubhub_size")||"md";
   <h3 class="set-title">داده‌ها</h3>
   <div class="opts">
     <button class="opt" onclick="replayIntro()">📖 دیدن دوباره‌ی راهنما</button>
+    <button class="opt" onclick="installApp()">📲 نصب برنامه</button>
+    <p class="empty-note" id="installHint" hidden>از منوی مرورگر، گزینه‌ی «افزودن به صفحه‌ی اصلی» یا «نصب برنامه» را بزنید.</p>
     <button class="opt" id="wipeBtn" onclick="wipeHistory()">🗑️ پاک کردن تاریخچه</button>
   </div>
 </div>
@@ -175,7 +180,10 @@ document.documentElement.dataset.size=localStorage.getItem("hubhub_size")||"md";
     <button onclick="clearChat()">🗑️ پاک کردن گفت‌وگو</button>
   </div>
   <div class="messages" id="messages"></div>
+  <div class="attach-chip" id="attachChip" hidden><span id="attachName"></span><button onclick="clearAttach()" aria-label="حذف پیوست">✕</button></div>
   <div class="chat-input-bar">
+    <button class="round-btn" onclick="document.getElementById('fileInput').click()" aria-label="پیوست">📎</button>
+    <input type="file" id="fileInput" hidden accept="image/*,.txt,.md,.js,.jsx,.ts,.html,.css,.json,.py,.kt,.java,.xml,.csv,.gradle,.dart,.php" onchange="pickFile(this.files[0])">
     <button class="round-btn" id="micBtn" onclick="toggleMic()">🎙️</button>
     <input type="text" id="chatInput" placeholder="پیام خود را بنویسید…" onkeydown="if(event.key==='Enter')sendMessage()">
     <button class="round-btn send" onclick="sendMessage()">➤</button>
