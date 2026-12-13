@@ -10,7 +10,8 @@ app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 3000;
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+const FALLBACK_MODEL = "openai/gpt-oss-20b";
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN;
 
@@ -52,6 +53,18 @@ const SECTION_INSTRUCTIONS = {
     "فقط هیچ‌وقت از فرمت فایل/ZIP استفاده نکن، این بخش فایل پروژه تولید نمی‌کند. به فارسی پاسخ بده.",
 };
 
+/* ---- Answer quality rules (added to every section except prompt generation) ---- */
+const QUALITY_RULES = `
+
+قواعد پاسخ‌گویی:
+- ابتدا پرسش را دقیق بفهم و مستقیم به همان پاسخ بده، سپس در صورت نیاز توضیح بده.
+- حرفه‌ای، دقیق و گام‌به‌گام پاسخ بده و در صورت لزوم مثال بزن.
+- هرگز اطلاعات، آمار، منبع، کتابخانه یا تابع ساختگی ارائه نکن. اگر مطمئن نیستی یا موضوع ممکن است تغییر کرده باشد، صریح بگو. به اینترنت دسترسی نداری.
+- اگر پرسش مبهم است و پاسخ درست به آن وابسته است، یک پرسش کوتاه برای روشن شدن بپرس.
+- کدی که می‌نویسی باید کامل و قابل اجرا باشد.
+- به زبان کاربر و با فارسی روان و درست بنویس.
+- متن به صورت ساده نمایش داده می‌شود: از جدول، تیترهای # و ستاره‌های ** استفاده نکن. برای فهرست از شماره یا خط تیره استفاده کن.`;
+
 /* ---- Simple per-IP rate limit (protects the free quota) ---- */
 const hits = new Map();
 function rateLimit(req, res, next) {
@@ -88,27 +101,43 @@ app.post("/api/ai", rateLimit, async (req, res) => {
     return res.status(500).json({ error: "server_not_configured" });
   }
 
-  const past = (Array.isArray(history) ? history.slice(-6) : [])
-    .filter((m) => m && typeof m.text === "string")
-    .map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text.slice(0, 4000) }));
+  // سهمیه‌ی رایگان Groq در هر دقیقه محدود است؛ تاریخچه و طول پاسخ را متناسب نگه می‌داریم.
+  const system = SECTION_INSTRUCTIONS[section] + (section === "idea" ? "" : QUALITY_RULES);
+  const past = [];
+  let budget = 5000; // مجموع نویسه‌های تاریخچه
+  for (const m of (Array.isArray(history) ? history.slice(-6) : []).reverse()) {
+    if (!m || typeof m.text !== "string" || budget <= 0) continue;
+    const content = m.text.slice(0, budget);
+    budget -= content.length;
+    past.unshift({ role: m.role === "user" ? "user" : "assistant", content });
+  }
+  const messages = [{ role: "system", content: system }, ...past, { role: "user", content: message }];
+  const inputTokens = Math.ceil(messages.reduce((n, m) => n + m.content.length, 0) / 2);
+  const maxTokens = Math.max(1500, Math.min(6000, 7600 - inputTokens));
 
-  try {
-    const r = await fetch(GROQ_ENDPOINT, {
+  const ask = (model) =>
+    fetch(GROQ_ENDPOINT, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + GROQ_API_KEY,
       },
       body: JSON.stringify({
-        model: GROQ_MODEL,
-        max_tokens: 8000,
-        messages: [
-          { role: "system", content: SECTION_INSTRUCTIONS[section] },
-          ...past,
-          { role: "user", content: message },
-        ],
+        model,
+        messages,
+        max_tokens: maxTokens,
+        temperature: 0.4,
+        ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "medium" } : {}),
       }),
     });
+
+  try {
+    let r = await ask(GROQ_MODEL);
+    // اگر سهمیه‌ی مدل اصلی پر شده یا در دسترس نبود، مدل پشتیبان امتحان می‌شود.
+    if ([404, 413, 429].includes(r.status) && GROQ_MODEL !== FALLBACK_MODEL) {
+      console.warn("Primary model failed with", r.status, "- using fallback");
+      r = await ask(FALLBACK_MODEL);
+    }
 
     if (!r.ok) {
       const errText = await r.text().catch(() => "");
