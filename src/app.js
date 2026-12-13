@@ -9,14 +9,14 @@ const SECTIONS = {
     cat: "website",
     catLabel: "🌐 پروژه‌های وب‌سایت",
     intro:
-      "درود! من دستیار طراحی وب‌سایت هستم. خواسته‌ی خود را به‌طور کامل شرح دهید تا گام‌به‌گام آن را بسازیم.",
+      "درود! من دستیار طراحی وب‌سایت در دستیار برنامه‌نویسی هوشمند هستم. خواسته‌ی خود را به‌طور کامل شرح دهید تا گام‌به‌گام آن را بسازیم.",
   },
   android: {
     title: "طراحی اپلیکیشن اندروید",
     cat: "android",
     catLabel: "📱 پروژه‌های اندروید",
     intro:
-      "درود! من دستیار طراحی اپلیکیشن اندروید هستم. ویژگی‌های اپلیکیشن دلخواهتان را بازگویید تا پروژه را بسازیم.",
+      "درود! من دستیار طراحی اپلیکیشن اندروید در دستیار برنامه‌نویسی هوشمند هستم. ویژگی‌های اپلیکیشن دلخواهتان را بازگویید تا پروژه را بسازیم.",
   },
   consultant: {
     title: "مشاور پروژه",
@@ -545,3 +545,18 @@ function installApp() {
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js");
 }
+
+/* ---- RENAME: پیام اولِ گفت‌وگوهای ذخیره‌شده با نام قدیم به‌روز می‌شود ---- */
+(function updateOldIntros() {
+  try {
+    const h = getHistory();
+    Object.values(h).forEach((list) =>
+      list.forEach((item) => {
+        const first = item.messages && item.messages[0];
+        const section = Object.values(SECTIONS).find((s) => h[s.cat] === list);
+        if (first && first.role === "ai" && section) first.text = section.intro;
+      })
+    );
+    saveHistory(h);
+  } catch (e) {}
+})();
