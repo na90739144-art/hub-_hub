@@ -31,8 +31,8 @@ jobs:
                   applicationId 'ir.nimahojjati.codeassistant'
                   minSdk 24
                   targetSdk 34
-                  versionCode 1          // برای هر به‌روزرسانی یکی زیاد کن
-                  versionName '1.0'
+                  versionCode 2          // برای هر به‌روزرسانی یکی زیاد کن
+                  versionName '1.1'
               }
               sourceSets {
                   main {
@@ -50,7 +50,7 @@ jobs:
                       keyPassword System.getenv('KEYSTORE_PASSWORD')
                   }
               }
-              buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+              buildTypes { release { signingConfig signingConfigs.release; debuggable false; minifyEnabled false } }
           }
           END_OF_FILE
           cat > android/AndroidManifest.xml <<'END_OF_FILE'
@@ -85,6 +85,7 @@ jobs:
           import android.os.*;
           import android.provider.MediaStore;
           import android.util.Base64;
+          import android.speech.RecognizerIntent;
           import android.webkit.*;
           import android.widget.Toast;
           import java.io.*;
@@ -168,6 +169,13 @@ jobs:
 
               @Override
               protected void onActivityResult(int request, int result, Intent data) {
+                  if (request == 2) {
+                      java.util.ArrayList<String> words = data == null ? null
+                              : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                      String said = words == null || words.isEmpty() ? "" : words.get(0);
+                      web.evaluateJavascript("onSpeech(" + org.json.JSONObject.quote(said) + ")", null);
+                      return;
+                  }
                   if (request != 1 || picker == null) return;
                   picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
                   picker = null;
@@ -181,6 +189,21 @@ jobs:
               }
 
               private class Bridge {
+                  @JavascriptInterface
+                  public void listen() {
+                      runOnUiThread(() -> {
+                          Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
+                          try {
+                              startActivityForResult(i, 2);
+                          } catch (Exception e) {
+                              Toast.makeText(MainActivity.this, "تبدیل گفتار روی این گوشی در دسترس نیست", Toast.LENGTH_LONG).show();
+                              web.evaluateJavascript("onSpeech('')", null);
+                          }
+                      });
+                  }
+
                   @JavascriptInterface
                   public void copy(String text) {
                       runOnUiThread(() -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
@@ -219,11 +242,22 @@ jobs:
           cp -r index.html src assets android/assets/
           cp icon.png android/res/drawable-nodpi/icon.png
           cd android/assets
-          # نسخه‌ی فروشگاهی: بدون پیام فیلترشکن و بدون سرویس‌ورکر
-          sed -i '/class="vpn-note"/d' index.html
-          sed -i 's/\\n\\n⚠️ به‌خاطر تحریم‌ها[^"]*"/"/' src/app.js
+          # نسخه‌ی اندروید: بدون ورود و ثبت‌نام، با میکروفون گوشی
           sed -i 's/navigator.serviceWorker.register("sw.js");//' src/app.js
-          echo '#micBtn, .opt[onclick="installApp()"] { display: none !important; }' >> assets/css/style.css
+          cat >> src/app.js <<'END_OF_FILE'
+
+          window.SpeechRecognition = function () {
+            this.start = () => { window.activeMic = this; this.onstart(); AndroidApp.listen(); };
+            this.stop = () => {};
+          };
+          window.onSpeech = (text) => {
+            if (text) window.activeMic.onresult({ results: [[{ transcript: text }]] });
+            window.activeMic.onend();
+          };
+          document.querySelectorAll(".drawer-item.logout").forEach((b) => b.remove());
+          enterApp();
+          END_OF_FILE
+          echo '#authView, .opt[onclick="installApp()"] { display: none !important; }' >> assets/css/style.css
       - name: Signing key
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -250,6 +284,13 @@ jobs:
             grep -E -A12 "error:|^e:|What went wrong" build.log | head -n 40
             exit 1
           fi
+      - name: Check release signature
+        run: |
+          APK=$(ls android/build/outputs/apk/release/*.apk)
+          TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          $TOOLS/apksigner verify --print-certs $APK | tee cert.txt
+          if grep -q "Android Debug" cert.txt; then echo "::error::signed with debug key"; exit 1; fi
+          if $TOOLS/aapt2 dump badging $APK | grep -q application-debuggable; then echo "::error::APK is debuggable"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: smart-assistant-apk
